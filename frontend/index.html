@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KAYD – Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<div class="auth"><section class="hero"><h1>KAYD</h1><p>Your library, open at any hour. Borrow shelves of books and read the digital editions securely, right in your browser.</p></section>
+<section class="formside"><div class="card"><div class="tabs"><button class="btn" id="t-in">Sign in</button><button class="btn ghost" id="t-up">Create account</button></div>
+<form id="f" novalidate><div id="nm" hidden><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<p class="muted" id="hint" hidden>Use at least 8 characters.</p><p style="margin-top:16px"><button class="btn" style="width:100%" id="go">Sign in</button></p></form>
+<p class="muted">Demo: admin@kayd.com / Admin@12345</p></div></section></div>
+<script src="js/api.js"></script><script>
+if (KAYD.token()) location.href = 'dashboard.html';
+let up = false;
+const mode = u => { up = u; $('#nm').hidden = $('#hint').hidden = !u; $('#go').textContent = u ? 'Create account' : 'Sign in';
+  $('#t-in').className = 'btn' + (u ? ' ghost' : ''); $('#t-up').className = 'btn' + (u ? '' : ' ghost'); $('#pw').autocomplete = u ? 'new-password' : 'current-password'; };
+$('#t-in').onclick = () => mode(false); $('#t-up').onclick = () => mode(true);
+$('#f').onsubmit = async e => { e.preventDefault(); $('#go').disabled = true;
+  try { const r = await api(up ? '/auth/register' : '/auth/login', { method: 'POST', body: { name: $('#name').value, email: $('#email').value, password: $('#pw').value } });
+    localStorage.setItem('kayd_token', r.token); localStorage.setItem('kayd_user', JSON.stringify(r.user)); location.href = 'dashboard.html';
+  } catch {} $('#go').disabled = false; };
+</script></body></html>
